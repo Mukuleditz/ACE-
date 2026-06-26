@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>ACE</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&family=Exo+2:wght@300;400;600&display=swap');
+:root{--core:#00d4ff;--deep:#000a12;--mid:#001a2e;--surface:#002240;--accent2:#00ffcc;--text:#c8eeff;--text-dim:#4a8fa8;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--deep);color:var(--text);font-family:'Exo 2',sans-serif;height:100dvh;display:flex;flex-direction:column;overflow:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,212,255,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,212,255,0.03) 1px,transparent 1px);background-size:40px 40px;animation:gridShift 20s linear infinite;pointer-events:none;z-index:0;}
+@keyframes gridShift{0%{transform:translateY(0)}100%{transform:translateY(40px)}}
+.header{position:relative;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:12px 16px 8px;border-bottom:1px solid rgba(0,212,255,0.12);background:linear-gradient(180deg,rgba(0,10,20,0.95) 0%,rgba(0,26,46,0.6) 100%);flex-shrink:0;}
+.ace-brand{display:flex;align-items:center;gap:10px;}
+.ace-orb{width:36px;height:36px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#00eeff,#0033aa);box-shadow:0 0 12px var(--core),0 0 30px rgba(0,212,255,0.4);animation:orbPulse 3s ease-in-out infinite;flex-shrink:0;}
+@keyframes orbPulse{0%,100%{box-shadow:0 0 12px var(--core),0 0 30px rgba(0,212,255,0.4)}50%{box-shadow:0 0 20px var(--core),0 0 50px rgba(0,212,255,0.6)}}
+.ace-name{font-family:'Orbitron',monospace;font-weight:900;font-size:20px;letter-spacing:6px;color:var(--core);text-shadow:0 0 15px var(--core);}
+.ace-sub{font-family:'Share Tech Mono',monospace;font-size:8px;letter-spacing:3px;color:var(--text-dim);margin-top:2px;}
+.status-dot{display:flex;align-items:center;gap:6px;font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--accent2);}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--accent2);box-shadow:0 0 6px var(--accent2);animation:blink 2s ease-in-out infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+.model-badge{font-family:'Share Tech Mono',monospace;font-size:8px;color:var(--text-dim);}
+.chat-area{flex:1;overflow-y:auto;padding:12px 14px;position:relative;z-index:5;scroll-behavior:smooth;}
+.chat-area::-webkit-scrollbar{width:2px;}
+.chat-area::-webkit-scrollbar-thumb{background:rgba(0,212,255,0.2);}
+.welcome{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;text-align:center;padding:20px;}
+.welcome-orb{width:80px;height:80px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#00eeff,#0022aa);box-shadow:0 0 30px var(--core),0 0 60px rgba(0,102,255,0.4);margin-bottom:20px;animation:orbPulse 3s ease-in-out infinite;}
+.welcome h2{font-family:'Orbitron',monospace;font-size:13px;letter-spacing:4px;color:var(--core);text-shadow:0 0 10px var(--core);margin-bottom:8px;}
+.welcome p{font-size:12px;color:var(--text-dim);line-height:1.6;}
+.quick-cmds{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:20px;}
+.qcmd{font-family:'Share Tech Mono',monospace;font-size:10px;padding:5px 10px;border:1px solid rgba(0,212,255,0.2);border-radius:20px;color:var(--text-dim);cursor:pointer;background:rgba(0,212,255,0.03);}
+.qcmd:active{border-color:var(--core);color:var(--core);background:rgba(0,212,255,0.08);}
+.msg{margin-bottom:14px;animation:msgIn 0.3s ease-out;}
+@keyframes msgIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.msg-user{display:flex;justify-content:flex-end;}
+.msg-user .bubble{max-width:78%;background:rgba(0,102,255,0.12);border:1px solid rgba(0,102,255,0.25);border-radius:14px 14px 2px 14px;padding:9px 12px;font-size:13px;color:#a0d4f0;line-height:1.5;}
+.msg-ace{display:flex;align-items:flex-start;gap:8px;}
+.msg-ace-icon{width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#00eeff,#0033aa);box-shadow:0 0 8px rgba(0,212,255,0.5);flex-shrink:0;margin-top:2px;}
+.msg-ace .bubble{max-width:85%;background:rgba(0,26,46,0.8);border:1px solid rgba(0,212,255,0.15);border-radius:2px 14px 14px 14px;padding:9px 12px;font-size:13px;color:var(--text);line-height:1.6;}
+.ace-label{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--core);letter-spacing:2px;margin-bottom:4px;opacity:0.7;}
+.typing{display:flex;align-items:flex-start;gap:8px;margin-bottom:14px;}
+.typing-icon{width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#00eeff,#0033aa);box-shadow:0 0 8px rgba(0,212,255,0.5);flex-shrink:0;}
+.typing-bubble{background:rgba(0,26,46,0.8);border:1px solid rgba(0,212,255,0.15);border-radius:2px 14px 14px 14px;padding:12px 16px;display:flex;gap:5px;align-items:center;}
+.typing-dot{width:5px;height:5px;border-radius:50%;background:var(--core);animation:typingBounce 1.2s ease-in-out infinite;}
+.typing-dot:nth-child(2){animation-delay:0.2s;}
+.typing-dot:nth-child(3){animation-delay:0.4s;}
+@keyframes typingBounce{0%,60%,100%{transform:translateY(0);opacity:0.4}30%{transform:translateY(-5px);opacity:1}}
+.input-section{position:relative;z-index:10;padding:10px 14px 14px;background:linear-gradient(0deg,rgba(0,5,15,0.98) 0%,rgba(0,10,20,0.9) 100%);border-top:1px solid rgba(0,212,255,0.1);flex-shrink:0;}
+.input-row{display:flex;gap:8px;align-items:flex-end;}
+.input-wrap{flex:1;position:relative;}
+.input-wrap::before{content:'>';position:absolute;left:12px;bottom:10px;font-family:'Share Tech Mono',monospace;font-size:13px;color:var(--core);opacity:0.6;pointer-events:none;}
+textarea{width:100%;background:rgba(0,20,40,0.8);border:1px solid rgba(0,212,255,0.18);border-radius:10px;color:var(--text);font-family:'Share Tech Mono',monospace;font-size:13px;padding:10px 12px 10px 26px;resize:none;outline:none;line-height:1.5;min-height:42px;max-height:100px;}
+textarea:focus{border-color:rgba(0,212,255,0.45);box-shadow:0 0 12px rgba(0,212,255,0.1);}
+textarea::placeholder{color:var(--text-dim);opacity:0.5;}
+.send-btn{width:42px;height:42px;border-radius:10px;background:linear-gradient(135deg,rgba(0,102,255,0.3),rgba(0,212,255,0.15));border:1px solid rgba(0,212,255,0.3);color:var(--core);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.send-btn:active{background:linear-gradient(135deg,rgba(0,102,255,0.5),rgba(0,212,255,0.3));box-shadow:0 0 15px rgba(0,212,255,0.3);}
+.mic-btn{width:42px;height:42px;border-radius:10px;background:linear-gradient(135deg,rgba(255,50,50,0.2),rgba(255,0,0,0.1));border:1px solid rgba(255,50,50,0.3);color:#ff4444;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.mic-btn.listening{background:rgba(255,0,0,0.3);box-shadow:0 0 15px rgba(255,50,50,0.5);animation:orbPulse 1s ease-in-out infinite;}
+.send-btn svg{width:18px;height:18px;}
+.corner{position:fixed;width:20px;height:20px;z-index:20;opacity:0.4;}
+.corner-tl{top:4px;left:4px;border-top:1px solid var(--core);border-left:1px solid var(--core);}
+.corner-tr{top:4px;right:4px;border-top:1px solid var(--core);border-right:1px solid var(--core);}
+.corner-bl{bottom:4px;left:4px;border-bottom:1px solid var(--core);border-left:1px solid var(--core);}
+.corner-br{bottom:4px;right:4px;border-bottom:1px solid var(--core);border-right:1px solid var(--core);}
+
+.briefing-overlay{position:fixed;inset:0;background:rgba(0,5,15,0.95);z-index:100;display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px;}
+.briefing-overlay.active{display:flex;}
+.briefing-box{width:100%;max-width:400px;border:1px solid rgba(0,212,255,0.3);border-radius:16px;background:rgba(0,20,40,0.9);padding:20px;animation:msgIn 0.5s ease-out;}
+.briefing-title{font-family:Orbitron,monospace;font-size:14px;letter-spacing:4px;color:var(--core);text-shadow:0 0 10px var(--core);margin-bottom:16px;text-align:center;}
+.briefing-item{display:flex;gap:10px;align-items:flex-start;margin-bottom:12px;padding:8px;border:1px solid rgba(0,212,255,0.08);border-radius:8px;background:rgba(0,212,255,0.02);animation:msgIn 0.3s ease-out;}
+.briefing-icon{font-size:18px;flex-shrink:0;}
+.briefing-text{font-family:Share Tech Mono,monospace;font-size:11px;color:var(--text);line-height:1.5;}
+.briefing-label{font-size:8px;color:var(--core);letter-spacing:2px;margin-bottom:3px;}
+.briefing-close{margin-top:16px;font-family:Orbitron,monospace;font-size:10px;letter-spacing:2px;color:var(--text-dim);border:1px solid rgba(0,212,255,0.2);padding:8px 20px;border-radius:8px;cursor:pointer;background:transparent;}
+.brief-btn{font-family:Share Tech Mono,monospace;font-size:9px;padding:4px 10px;border:1px solid rgba(0,212,255,0.2);border-radius:20px;color:var(--core-dim);cursor:pointer;background:rgba(0,212,255,0.03);margin-right:6px;}
+</style>
+</head>
+<body>
+<div class="corner corner-tl"></div>
+<div class="corner corner-tr"></div>
+<div class="corner corner-bl"></div>
+<div class="corner corner-br"></div>
+<header class="header">
+  <div class="ace-brand">
+    <div class="ace-orb"></div>
+    <div>
+      <div class="ace-name">ACE</div>
+      <div class="ace-sub">ADAPTIVE COGNITIVE ENGINE</div>
+    </div>
+  </div>
+  <div style="text-align:right">
+    <div class="status-dot"><div class="dot"></div><span>ONLINE</span></div>
+    <div class="model-badge">GROQ · LLAMA-3.3-70B</div>
+  </div>
+</header>
+<div class="chat-area" id="chatArea">
+  <div id="briefingOverlay" class="briefing-overlay">
+  <div class="briefing-box">
+    <div class="briefing-title">⚡ ACE DAILY BRIEFING</div>
+    <div id="briefingItems"></div>
+    <div style="text-align:center"><button class="briefing-close" onclick="closeBriefing()">DISMISS</button></div>
+  </div>
+</div>
+<div class="welcome" id="welcome">
+    <div class="welcome-orb"></div>
+    <h2>ACE ONLINE</h2>
+    <p>Adaptive Cognitive Engine initialized.<br>Standing by, Boss.</p>
+    <div class="quick-cmds">
+      <div class="qcmd" onclick="getBriefing()">Daily Briefing</div><div class="qcmd" onclick="getBriefing()">Daily Briefing</div><div class="qcmd" onclick="quickSend('Who are you?')">Who are you?</div>
+      <div class="qcmd" onclick="quickSend('System status')">Status</div>
+      <div class="qcmd" onclick="quickSend('What can you do?')">Capabilities</div>
+    </div>
+  </div>
+</div>
+<div class="input-section">
+  <div class="input-row">
+    <div class="input-wrap">
+      <textarea id="userInput" placeholder="Enter command..." rows="1" onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+    </div>
+    <button class="mic-btn" id="micBtn" onclick="toggleMic()" title="Voice Input"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="19" x2="12" y2="22"/></svg></button>
+    <button class="send-btn" onclick="sendMessage()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="22" y1="2" x2="11" y2="13"></line>
+        <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+      </svg>
+    </button>
+  </div>
+</div>
+<script>
+const BASE = "http://localhost:5000";
+let history = [];
+
+function autoResize(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,100)+'px';}
+function handleKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage();}}
+function quickSend(t){document.getElementById('userInput').value=t;sendMessage();}
+
+function addMsg(role,text){
+  const w=document.getElementById('welcome');
+  if(w)w.remove();
+  const ca=document.getElementById('chatArea');
+  const d=document.createElement('div');
+  d.className='msg msg-'+(role==='user'?'user':'ace');
+  if(role==='user'){
+    d.innerHTML=`<div class="bubble">${esc(text)}</div>`;
+  }else{
+    d.innerHTML=`<div class="msg-ace-icon"></div><div class="bubble"><div class="ace-label">ACE</div>${fmt(text)}</div>`;
+  }
+  ca.appendChild(d);
+  ca.scrollTop=ca.scrollHeight;
+}
+
+function showTyping(){
+  const ca=document.getElementById('chatArea');
+  const d=document.createElement('div');
+  d.className='typing';d.id='typing';
+  d.innerHTML=`<div class="typing-icon"></div><div class="typing-bubble"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div>`;
+  ca.appendChild(d);ca.scrollTop=ca.scrollHeight;
+}
+
+function removeTyping(){const t=document.getElementById('typing');if(t)t.remove();}
+
+
+function esc(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function fmt(t){return esc(t).replace(/\*\*(.*?)\*\*/g,'<strong style="color:var(--core)">$1</strong>').replace(/`(.*?)`/g,'<code style="font-family:Share Tech Mono,monospace;color:#00ffcc">$1</code>').replace(/\n/g,'<br>');}
+
+let recognition = null;
+let listening = false;
+
+function toggleMic(){
+  if(!('webkitSpeechRecognition' in window||'SpeechRecognition' in window)){
+    alert('Browser does not support voice input. Use Chrome/Brave.');
+    return;
+  }
+  if(listening){
+    recognition.stop();
+    return;
+  }
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  recognition = new SR();
+  recognition.lang = 'en-IN';
+  recognition.continuous = false;
+  recognition.interimResults = false;
+  recognition.onstart = () => {
+    listening = true;
+    document.getElementById('micBtn').classList.add('listening');
+    document.getElementById('userInput').placeholder = 'Listening...';
+  };
+  recognition.onresult = (e) => {
+    const transcript = e.results[0][0].transcript;
+    document.getElementById('userInput').value = transcript;
+    sendMessage();
+  };
+  recognition.onerror = () => {
+    listening = false;
+    document.getElementById('micBtn').classList.remove('listening');
+    document.getElementById('userInput').placeholder = 'Enter command...';
+  };
+  recognition.onend = () => {
+    listening = false;
+    document.getElementById('micBtn').classList.remove('listening');
+    document.getElementById('userInput').placeholder = 'Enter command...';
+  };
+  recognition.start();
+}
+
+function showBriefing(data){
+  const overlay = document.getElementById('briefingOverlay');
+  const items = document.getElementById('briefingItems');
+  const sections = [
+    {icon:'⏰', label:'TIME', text: data.time || ''},
+    {icon:'🔋', label:'BATTERY', text: data.battery || ''},
+    {icon:'🌤️', label:'WEATHER', text: data.weather || ''},
+    {icon:'📰', label:'TOP NEWS', text: data.news || ''},
+    {icon:'🧠', label:'NOVA ANALYSIS', text: data.nova || ''},
+    {icon:'⚡', label:'ARIA SAYS', text: data.aria || ''},
+  ];
+  items.innerHTML = sections.map(s => 
+    s.text ? `<div class="briefing-item"><div class="briefing-icon">${s.icon}</div><div class="briefing-text"><div class="briefing-label">${s.label}</div>${s.text}</div></div>` : ''
+  ).join('');
+  overlay.classList.add('active');
+}
+
+function closeBriefing(){
+  document.getElementById('briefingOverlay').classList.remove('active');
+}
+
+async function getBriefing(){
+  try{
+    const r = await fetch('http://localhost:5000/briefing');
+    const data = await r.json();
+    showBriefing(data);
+  }catch(e){
+    addMsg('ace','Briefing system offline, Boss.');
+  }
+}
+
+async function sendMessage(){
+  const inp=document.getElementById('userInput');
+  const text=inp.value.trim();
+  if(!text)return;
+  inp.value='';inp.style.height='auto';
+  addMsg('user',text);
+  showTyping();
+  try{
+    const r=await fetch(`${BASE}/chat`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:text})});
+    const data=await r.json();
+    removeTyping();
+    addMsg('ace',data.reply||'Error, Boss.'); 
+  }catch(e){
+    removeTyping();
+    addMsg('ace','Connection lost, Boss. Server online hai?');
+  }
+}
+</script>
+</body>
+</html>
